@@ -1,0 +1,77 @@
+http:
+  public_base: "${MAS_PUBLIC_BASE}"
+  listeners:
+    - name: web
+      resources:
+        - name: discovery
+        - name: human
+        - name: oauth
+        - name: compat
+        - name: graphql
+        - name: assets
+      binds:
+        - address: "${MAS_WEB_BIND}"
+    - name: internal
+      resources:
+        - name: health
+        - name: oauth
+        - name: adminapi
+      binds:
+        - address: "[::]:8081"
+
+database:
+  host: "${POSTGRES_HOST}"
+  username: "${POSTGRES_USER}"
+  password: "${POSTGRES_PASSWORD}"
+  database: "${POSTGRES_DB}"
+
+policy:
+  data:
+    admin_clients:
+      - "${MAS_CLIENT_ID}"
+
+secrets:
+  encryption: "${MAS_ENCRYPTION_SECRET}"
+  keys:
+    - kid: rsa1
+      key_file: /data/keys/rsa.pem
+    - kid: ec1
+      key_file: /data/keys/ec-p256.pem
+
+# Only allow authentication via Keycloak
+passwords:
+  enabled: false
+
+# Rasenmaeher handles usernames
+account:
+  displayname_change_allowed: false
+  account_deactivation_allowed: false
+
+matrix:
+  kind: synapse
+  homeserver: "${SERVER_DOMAIN}"
+  secret: "${MAS_SYNAPSE_SECRET}"
+  endpoint: "${MAS_SYNAPSE_ENDPOINT}"
+
+clients:
+  - client_id: "${MAS_CLIENT_ID}"
+    client_auth_method: client_secret_basic
+    client_secret: "${MAS_CLIENT_SECRET}"
+
+upstream_oauth2:
+  providers:
+    # Fixed ULID; MAS-internal id.
+    - id: "000000000000000000000000KC"
+      human_name: "Keycloak"
+      issuer: "${KC_ISSUER}"
+      client_id: "${KC_CLIENT_ID}"
+      client_secret: "${KC_CLIENT_SECRET}"
+      token_endpoint_auth_method: client_secret_basic
+      scope: "openid profile"
+      claims_imports:
+        localpart:
+          action: require
+          template: "{{ user.preferred_username }}"
+        displayname:
+          action: force
+          template: "{{ user.name }}"
