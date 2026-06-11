@@ -23,13 +23,3 @@ allow_shell_hooks = true
 
 [tool.bumpversion.parts.build]
 calver_format = "{0Y}{0M}{0D}"
-
-[[tool.bumpversion.files]]
-filename = "pyproject.toml"
-search = 'version = "{current_version}"'
-replace = 'version = "{new_version}"'
-
-[[tool.bumpversion.files]]
-filename = "templates/homeserver.yaml"
-search = "version: {current_version}"
-replace = "version: {new_version}"
