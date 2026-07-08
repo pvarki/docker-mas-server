@@ -16,6 +16,7 @@ RUN apt-get update \
     && chmod a+x /usr/bin/wait-for-it.sh
 COPY --from=mas-dist /usr/local/bin/mas-cli /usr/local/bin/mas-cli
 COPY --from=mas-dist /usr/local/share/mas-cli /usr/local/share/mas-cli
+COPY --from=ghcr.io/pvarki/keycloak-helper-tool:1.1.2-260630 /kc_client_init /kc_client_init
 
 FROM osdeps AS run
 WORKDIR /opt/mas
