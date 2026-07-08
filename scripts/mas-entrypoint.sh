@@ -38,10 +38,15 @@ DATA_DIR="/data"
 CONFIG_TEMPLATE="/opt/mas/templates/config.yaml"
 CONFIG_FILE="$DATA_DIR/config.yaml"
 
-# Keycloak OIDC client credentials are registered by the matrixrmapi container
-# at its startup; exit and let kubelet restart us until the file exists.
-OIDC_FILE="/config/registration.json"
-[[ -f "$OIDC_FILE" ]] || exit 1
+# Register OIDC client in Keycloak on first boot
+MANIFEST="/pvarki/kraftwerk-init.json"
+OIDC_FILE="$DATA_DIR/oidc/registration.json"
+if [[ ! -f "$OIDC_FILE" ]]; then
+  [[ -f "$MANIFEST" ]] || { echo "FATAL: $MANIFEST not found"; exit 1; }
+  mkdir -p "$DATA_DIR/public" "$DATA_DIR/oidc"
+  /kc_client_init get_jwt --datapath "$DATA_DIR" "$MANIFEST"
+  /kc_client_init register_oidc --datapath "$DATA_DIR" "$MANIFEST"
+fi
 
 KC_CLIENT_ID=$(jq -r '.client_id' "$OIDC_FILE")
 KC_CLIENT_SECRET=$(jq -r '.client_secret' "$OIDC_FILE")
