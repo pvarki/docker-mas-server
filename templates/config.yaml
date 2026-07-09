@@ -28,7 +28,7 @@ database:
 policy:
   data:
     admin_clients:
-      - "${MAS_CLIENT_ID}"
+      - "${MAS_ADMIN_CLIENT_ID}"
 
 secrets:
   encryption: "${MAS_ENCRYPTION_SECRET}"
@@ -54,9 +54,9 @@ matrix:
   endpoint: "${MAS_SYNAPSE_ENDPOINT}"
 
 clients:
-  - client_id: "${MAS_CLIENT_ID}"
+  - client_id: "${MAS_ADMIN_CLIENT_ID}"
     client_auth_method: client_secret_basic
-    client_secret: "${MAS_CLIENT_SECRET}"
+    client_secret: "${MAS_ADMIN_CLIENT_SECRET}"
 
 upstream_oauth2:
   providers:
