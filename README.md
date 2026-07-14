@@ -3,42 +3,51 @@
 Matrix Authentication Service (MAS) for the Deploy App integration stack.
 
 Synapse delegates all authentication to MAS, and MAS in turn authenticates
-users against the deployment's Keycloak over OIDC. Password login is disabled —
-Keycloak is the only way in.
+users against the deployment's Keycloak over OIDC. Password login is disabled.
+
+On startup the entrypoint renders `templates/config.yaml` with `envsubst`,
+validates it with `mas-cli config check`, waits for Postgres and starts the
+server.
 
 ## Environment variables
 
-### Required
+### Secrets
 
-| Variable                  | Description                                                                                                                                                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MAS_ENCRYPTION_SECRET`   | Encrypts cookies and MAS database fields. Must be exactly 64 hex characters (32 bytes); generate with `openssl rand -hex 32`. Must never change after the first start — existing database contents become undecryptable |
-| `MAS_ADMIN_CLIENT_SECRET` | Secret for the matrixrmapi admin API client; the same value goes to the matrixrmapi container. Generate with `openssl rand -hex 32`                                                                                     |
-| `MAS_SYNAPSE_SECRET`      | Shared secret between Synapse and MAS for delegated authentication; the same value goes to the synapse container. Generate with `openssl rand -hex 32`                                                                  |
+| Variable                  | Description                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `MAS_ENCRYPTION_SECRET`   | Encrypts cookies and MAS database fields. Must be hex-encoded (32 bytes). Must never change after first generation.    |
+| `MAS_ADMIN_CLIENT_SECRET` | Secret for the admin API client; the same value goes to the caller of the MAS admin API (matrixrmapi)                  |
+| `MAS_SYNAPSE_SECRET`      | Shared secret between Synapse and MAS for delegated authentication; the same value goes to Synapse's `homeserver.yaml` |
 
-### Database variables (set automatically from the compose stack)
+### Configuration
 
-| Variable            | Description                                        |
-| ------------------- | -------------------------------------------------- |
-| `POSTGRES_HOST`     | PostgreSQL hostname                                |
-| `POSTGRES_USER`     | PostgreSQL user                                    |
-| `POSTGRES_DB`       | PostgreSQL database name                           |
-| `POSTGRES_PASSWORD` | PostgreSQL password (from `MAS_DATABASE_PASSWORD`) |
+| Variable               | Description                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `MAS_PUBLIC_BASE`      | Public base URL of MAS                                                                |
+| `MAS_WEB_BIND`         | Bind address of the public web listener (e.g. `[::]:8082`)                            |
+| `MAS_SYNAPSE_ENDPOINT` | Internal URL of the Synapse homeserver                                                |
+| `MAS_ADMIN_CLIENT_ID`  | ULID of the admin API client (fixed, not a secret)                                    |
+| `SERVER_DOMAIN`        | Matrix homeserver name                                                                |
+| `KC_ISSUER`            | Keycloak realm issuer URL                                                             |
+| `KCDOMAIN`             | Keycloak hostname; the entrypoint points it at the Keycloak container in `/etc/hosts` |
 
-## Files read from the shared `/config` volume
+### Database
 
-Both files are produced by matrixrmapi; the entrypoint waits for them before
-rendering the MAS config.
+| Variable            | Description              |
+| ------------------- | ------------------------ |
+| `POSTGRES_HOST`     | PostgreSQL hostname      |
+| `POSTGRES_USER`     | PostgreSQL user          |
+| `POSTGRES_DB`       | PostgreSQL database name |
+| `POSTGRES_PASSWORD` | PostgreSQL password      |
 
-| File                  | Description                                                        |
-| --------------------- | ------------------------------------------------------------------ |
-| `registration.json`   | Keycloak OIDC client credentials, registered by `kc_client_init`   |
-| `mas_admin_client_id` | Admin API client id (ULID), generated by matrixrmapi on first boot |
+An internal listener on port `8081` serves health, OAuth and the admin API.
 
-## State generated on first boot (persisted in the `/data` volume)
+## First-boot state (persisted in the `/data` volume)
 
+- Keycloak OIDC client, registered by `kc_client_init` from the kraftwerk
+  manifest at `/pvarki/kraftwerk-init.json`; credentials stored in
+  `/data/oidc/registration.json`
 - RSA and EC P-256 token signing keys (`/data/keys/`)
-- ULID for the Keycloak upstream OAuth provider (`/data/state/kc_provider_ulid`)
 
 ## Versioning
 
