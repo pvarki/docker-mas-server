@@ -35,8 +35,7 @@ secrets:
   keys:
     - kid: rsa1
       key_file: /data/keys/rsa.pem
-    - kid: ec1
-      key_file: /data/keys/ec-p256.pem
+${MAS_LEGACY_SIGNING_KEY}
 
 # Only allow authentication via Keycloak
 passwords:
