@@ -47,7 +47,7 @@ An internal listener on port `8081` serves health, OAuth and the admin API.
 - Keycloak OIDC client, registered by `kc_client_init` from the kraftwerk
   manifest at `/pvarki/kraftwerk-init.json`; credentials stored in
   `/data/oidc/registration.json`
-- RSA-4096 token signing key (`/data/keys/`). Existing EC P-256 signing keys are retained in the configuration.
+- RSA-4096 token signing key (`/data/keys/`).
 
 ## Versioning
 
