@@ -45,12 +45,6 @@ if [[ ! -f "$DATA_DIR/keys/rsa.pem" ]]; then
   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$DATA_DIR/keys/rsa.pem"
   chmod 600 "$DATA_DIR/keys/rsa.pem"
 fi
-export MAS_LEGACY_SIGNING_KEY=""
-if [[ -f "$DATA_DIR/keys/ec-p256.pem" ]]; then
-  # Keep the existing key published for clients with outstanding ES256 tokens.
-  MAS_LEGACY_SIGNING_KEY=$'\n    - kid: ec1\n      key_file: /data/keys/ec-p256.pem'
-fi
-
 # 32 bytes of hex; must never change after first start
 : "${MAS_ENCRYPTION_SECRET:?MAS_ENCRYPTION_SECRET must be set}"
 
