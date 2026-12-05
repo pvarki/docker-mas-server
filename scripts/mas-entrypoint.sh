@@ -42,13 +42,13 @@ mkdir -p "$DATA_DIR/keys"
 
 if [[ ! -f "$DATA_DIR/keys/rsa.pem" ]]; then
   echo "Generating RSA signing key..."
-  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$DATA_DIR/keys/rsa.pem"
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$DATA_DIR/keys/rsa.pem"
   chmod 600 "$DATA_DIR/keys/rsa.pem"
 fi
-if [[ ! -f "$DATA_DIR/keys/ec-p256.pem" ]]; then
-  echo "Generating EC P-256 signing key..."
-  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$DATA_DIR/keys/ec-p256.pem"
-  chmod 600 "$DATA_DIR/keys/ec-p256.pem"
+export MAS_LEGACY_SIGNING_KEY=""
+if [[ -f "$DATA_DIR/keys/ec-p256.pem" ]]; then
+  # Keep the existing key published for clients with outstanding ES256 tokens.
+  MAS_LEGACY_SIGNING_KEY=$'    - kid: ec1\n      key_file: /data/keys/ec-p256.pem'
 fi
 
 # 32 bytes of hex; must never change after first start
