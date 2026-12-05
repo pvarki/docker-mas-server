@@ -35,7 +35,7 @@ secrets:
   keys:
     - kid: rsa1
       key_file: /data/keys/rsa.pem
-${MAS_LEGACY_SIGNING_KEY}
+    # Existing EC signing key${MAS_LEGACY_SIGNING_KEY}
 
 # Only allow authentication via Keycloak
 passwords:
